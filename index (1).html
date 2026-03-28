@@ -1,0 +1,840 @@
+<!DOCTYPE html><html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monitor de Padrões e Risco</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-2: #18223d;
+      --text: #eaf0ff;
+      --muted: #9fb0d9;
+      --accent: #6ea8fe;
+      --accent-2: #7ef0c8;
+      --danger: #ff6b81;
+      --warning: #ffcc66;
+      --border: rgba(255,255,255,.08);
+      --shadow: 0 12px 30px rgba(0,0,0,.25);
+      --radius: 18px;
+    }* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  background: linear-gradient(180deg, #0b1020 0%, #0e1530 100%);
+  color: var(--text);
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 270px 1fr;
+  min-height: 100vh;
+}
+
+.sidebar {
+  background: rgba(8, 12, 24, .95);
+  border-right: 1px solid var(--border);
+  padding: 20px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: var(--shadow);
+}
+
+.brand h1 { font-size: 18px; margin: 0; }
+.brand p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+
+.nav { display: grid; gap: 10px; }
+.nav button {
+  width: 100%;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  padding: 14px;
+  text-align: left;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.nav button.active,
+.nav button:hover {
+  background: var(--panel-2);
+  border-color: rgba(110,168,254,.4);
+  transform: translateY(-1px);
+}
+
+.sidebar .tip {
+  margin-top: 24px;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.04);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+main { padding: 28px; }
+
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.hero h2 { font-size: 28px; margin: 0 0 6px; }
+.hero p { margin: 0; color: var(--muted); }
+
+.badge {
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(126,240,200,.1);
+  color: var(--accent-2);
+  border: 1px solid rgba(126,240,200,.18);
+  font-size: 13px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 18px;
+}
+
+.card {
+  grid-column: span 12;
+  background: rgba(18,26,48,.92);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 18px;
+}
+
+.card h3 { margin-top: 0; margin-bottom: 14px; font-size: 18px; }
+.span-4 { grid-column: span 4; }
+.span-6 { grid-column: span 6; }
+.span-8 { grid-column: span 8; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.stat {
+  background: rgba(255,255,255,.03);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.stat .label { color: var(--muted); font-size: 13px; }
+.stat .value { font-size: 28px; font-weight: 700; margin-top: 6px; }
+
+.ok { color: var(--accent-2); }
+.danger { color: var(--danger); }
+.warning { color: var(--warning); }
+
+form { display: grid; gap: 12px; }
+.row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+.row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+
+label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px 13px;
+  background: #0f1730;
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  outline: none;
+}
+
+textarea { min-height: 100px; resize: vertical; }
+
+button.primary, button.secondary, button.danger-btn {
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button.primary { background: var(--accent); color: #081120; }
+button.secondary { background: #23345f; color: var(--text); }
+button.danger-btn { background: var(--danger); color: white; }
+
+.toolbar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.table-wrap { overflow: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 700px; }
+th, td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-size: 14px;
+}
+th { color: var(--muted); font-weight: 600; }
+
+.hidden { display: none; }
+
+.platform-list {
+  display: grid;
+  gap: 12px;
+}
+
+.platform-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border-radius: 14px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid var(--border);
+}
+
+.platform-item a {
+  color: var(--accent);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.heatmap {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+
+.heat {
+  border-radius: 14px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  min-height: 92px;
+}
+
+.heat small { color: var(--muted); display: block; margin-bottom: 10px; }
+.heat strong { font-size: 22px; display: block; }
+
+.risk-low { background: rgba(126,240,200,.10); }
+.risk-mid { background: rgba(255,204,102,.10); }
+.risk-high { background: rgba(255,107,129,.12); }
+
+.alert {
+  padding: 12px 14px;
+  border-radius: 12px;
+  margin-top: 10px;
+  font-size: 14px;
+}
+
+.alert.good { background: rgba(126,240,200,.10); color: var(--accent-2); }
+.alert.bad { background: rgba(255,107,129,.12); color: #ffb3c0; }
+.alert.warn { background: rgba(255,204,102,.10); color: #ffe2a6; }
+
+.list-box {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.list-item {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255,255,255,.03);
+  border: 1px solid var(--border);
+}
+
+.footer-note {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 1100px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar { position: relative; height: auto; }
+  .stats, .row, .row-3, .heatmap { grid-template-columns: 1fr 1fr; }
+  .span-4, .span-6, .span-8 { grid-column: span 12; }
+}
+
+@media (max-width: 700px) {
+  main { padding: 18px; }
+  .stats, .row, .row-3, .heatmap { grid-template-columns: 1fr; }
+  .hero h2 { font-size: 22px; }
+}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <h1>Monitor de Risco</h1>
+          <p>Padrões repetitivos e pausas</p>
+        </div>
+      </div><div class="nav">
+    <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+    <button class="tab-btn" data-tab="plataformas">Plataformas</button>
+    <button class="tab-btn" data-tab="sessoes">Sessões</button>
+    <button class="tab-btn" data-tab="padroes">Padrões</button>
+    <button class="tab-btn" data-tab="limites">Limites</button>
+  </div>
+
+  <div class="tip">
+    Este painel foi pensado para <strong>reduzir riscos</strong>, identificando repetição de horários, sessões longas e dias com maior perda. O link da plataforma serve apenas como referência visual.
+  </div>
+</aside>
+
+<main>
+  <div class="hero">
+    <div>
+      <h2>Monitor avançado de padrões</h2>
+      <p>Cadastre links, registre sessões e descubra os horários que mais se repetem junto com maior perda.</p>
+    </div>
+    <div class="badge" id="statusBadge">Status: observando padrões</div>
+  </div>
+
+  <section id="dashboard" class="tab-panel">
+    <div class="grid">
+      <div class="card">
+        <h3>Resumo geral</h3>
+        <div class="stats">
+          <div class="stat">
+            <div class="label">Banca inicial</div>
+            <div class="value" id="statBankroll">R$ 0,00</div>
+          </div>
+          <div class="stat">
+            <div class="label">Perda total</div>
+            <div class="value danger" id="statLoss">R$ 0,00</div>
+          </div>
+          <div class="stat">
+            <div class="label">Sessões</div>
+            <div class="value" id="statSessions">0</div>
+          </div>
+          <div class="stat">
+            <div class="label">Tempo total</div>
+            <div class="value warning" id="statMinutes">0 min</div>
+          </div>
+        </div>
+        <div id="dashboardAlert" class="alert good">Nenhum padrão crítico detectado ainda.</div>
+      </div>
+
+      <div class="card span-6">
+        <h3>Configuração rápida</h3>
+        <form id="settingsForm">
+          <div class="row-3">
+            <label>Banca inicial (R$)
+              <input type="number" step="0.01" id="initialBankroll" placeholder="1000" />
+            </label>
+            <label>Limite diário de perda (R$)
+              <input type="number" step="0.01" id="dailyLossLimit" placeholder="150" />
+            </label>
+            <label>Limite de minutos por dia
+              <input type="number" id="dailyMinutesLimit" placeholder="60" />
+            </label>
+          </div>
+          <div class="toolbar">
+            <button type="submit" class="primary">Salvar limites</button>
+            <button type="button" class="secondary" id="exportBtn">Exportar JSON</button>
+            <button type="button" class="danger-btn" id="resetBtn">Limpar tudo</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card span-6">
+        <h3>Alertas inteligentes</h3>
+        <div id="recommendations" class="list-box"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="plataformas" class="tab-panel hidden">
+    <div class="grid">
+      <div class="card span-6">
+        <h3>Adicionar plataforma</h3>
+        <form id="platformForm">
+          <label>Nome da plataforma
+            <input type="text" id="platformName" placeholder="Ex.: Plataforma X" required />
+          </label>
+          <label>Endereço / link
+            <input type="url" id="platformUrl" placeholder="https://exemplo.com" required />
+          </label>
+          <label>Observações
+            <textarea id="platformNotes" placeholder="Percepção de risco, gatilhos, comentários..."></textarea>
+          </label>
+          <div class="toolbar">
+            <button type="submit" class="primary">Salvar plataforma</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card span-6">
+        <h3>Plataformas cadastradas</h3>
+        <div id="platformList" class="platform-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sessoes" class="tab-panel hidden">
+    <div class="grid">
+      <div class="card span-6">
+        <h3>Registrar sessão</h3>
+        <form id="sessionForm">
+          <div class="row">
+            <label>Plataforma
+              <select id="sessionPlatform"></select>
+            </label>
+            <label>Data
+              <input type="date" id="sessionDate" required />
+            </label>
+          </div>
+          <div class="row-3">
+            <label>Hora início
+              <input type="time" id="startTime" required />
+            </label>
+            <label>Hora fim
+              <input type="time" id="endTime" required />
+            </label>
+            <label>Resultado (R$)
+              <input type="number" step="0.01" id="resultValue" placeholder="-50" required />
+            </label>
+          </div>
+          <label>Observação da sessão
+            <textarea id="sessionNotes" placeholder="Ex.: ansiedade, insistência em recuperar perda, cansaço..."></textarea>
+          </label>
+          <div class="toolbar">
+            <button type="submit" class="primary">Registrar sessão</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card span-6">
+        <h3>Últimas sessões</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Plataforma</th>
+                <th>Horário</th>
+                <th>Duração</th>
+                <th>Resultado</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody id="sessionsTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="padroes" class="tab-panel hidden">
+    <div class="grid">
+      <div class="card span-8">
+        <h3>Mapa de risco por horário</h3>
+        <div id="heatmap" class="heatmap"></div>
+      </div>
+      <div class="card span-4">
+        <h3>Padrões detectados</h3>
+        <div id="patternSummary" class="list-box"></div>
+      </div>
+      <div class="card">
+        <h3>Faixas que mais se repetem</h3>
+        <div id="repeatSummary" class="list-box"></div>
+        <div class="footer-note">
+          O sistema considera frequência de sessões, perda acumulada e duração média para marcar as faixas mais sensíveis.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="limites" class="tab-panel hidden">
+    <div class="grid">
+      <div class="card span-8">
+        <h3>Status dos limites</h3>
+        <div id="limitsStatus"></div>
+      </div>
+      <div class="card span-4">
+        <h3>Pausa preventiva</h3>
+        <div id="cooldownBox" class="alert warn">Sem pausa ativa.</div>
+        <div class="toolbar">
+          <button class="secondary" id="startCooldown">Iniciar pausa de 24h</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+  </div>  <script>
+    const storageKey = 'monitorRiscoPadroes';
+    const state = JSON.parse(localStorage.getItem(storageKey) || JSON.stringify({
+      settings: {
+        initialBankroll: 0,
+        dailyLossLimit: 0,
+        dailyMinutesLimit: 0,
+        cooldownUntil: null
+      },
+      platforms: [],
+      sessions: []
+    }));
+
+    const currency = value => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value || 0));
+
+    function saveState() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.toggle('hidden', panel.id !== tab));
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function uid() {
+      return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    }
+
+    function minutesBetween(start, end) {
+      const [sh, sm] = start.split(':').map(Number);
+      const [eh, em] = end.split(':').map(Number);
+      const startMin = sh * 60 + sm;
+      const endMin = eh * 60 + em;
+      return endMin >= startMin ? endMin - startMin : (24 * 60 - startMin) + endMin;
+    }
+
+    function getTodayISO() {
+      return new Date().toISOString().slice(0, 10);
+    }
+
+    function todaySessions() {
+      const today = getTodayISO();
+      return state.sessions.filter(s => s.date === today);
+    }
+
+    function calculateStats() {
+      const totalLoss = state.sessions.reduce((acc, s) => acc + Math.abs(Math.min(0, Number(s.result))), 0);
+      const totalMinutes = state.sessions.reduce((acc, s) => acc + Number(s.duration || 0), 0);
+      const todayLoss = todaySessions().reduce((acc, s) => acc + Math.abs(Math.min(0, Number(s.result))), 0);
+      const todayMinutes = todaySessions().reduce((acc, s) => acc + Number(s.duration || 0), 0);
+
+      return {
+        totalLoss,
+        totalMinutes,
+        todayLoss,
+        todayMinutes,
+        sessionCount: state.sessions.length
+      };
+    }
+
+    function analyzeHours() {
+      const buckets = [
+        { label: '00h–04h', loss: 0, sessions: 0, minutes: 0 },
+        { label: '04h–08h', loss: 0, sessions: 0, minutes: 0 },
+        { label: '08h–12h', loss: 0, sessions: 0, minutes: 0 },
+        { label: '12h–16h', loss: 0, sessions: 0, minutes: 0 },
+        { label: '16h–20h', loss: 0, sessions: 0, minutes: 0 },
+        { label: '20h–24h', loss: 0, sessions: 0, minutes: 0 }
+      ];
+
+      state.sessions.forEach(s => {
+        const hour = Number(String(s.startTime).split(':')[0]);
+        const bucketIndex = Math.min(5, Math.floor(hour / 4));
+        buckets[bucketIndex].loss += Math.abs(Math.min(0, Number(s.result)));
+        buckets[bucketIndex].sessions += 1;
+        buckets[bucketIndex].minutes += Number(s.duration || 0);
+      });
+
+      return buckets.map(b => ({
+        ...b,
+        avgMinutes: b.sessions ? Math.round(b.minutes / b.sessions) : 0,
+        riskScore: (b.loss * 2) + (b.sessions * 20) + b.minutes
+      }));
+    }
+
+    function topPatterns() {
+      const buckets = analyzeHours().sort((a, b) => b.riskScore - a.riskScore);
+      return buckets.slice(0, 3).filter(item => item.sessions > 0 || item.loss > 0 || item.minutes > 0);
+    }
+
+    function renderDashboard() {
+      const stats = calculateStats();
+      document.getElementById('statBankroll').textContent = currency(state.settings.initialBankroll);
+      document.getElementById('statLoss').textContent = currency(stats.totalLoss);
+      document.getElementById('statSessions').textContent = stats.sessionCount;
+      document.getElementById('statMinutes').textContent = `${stats.totalMinutes} min`;
+
+      const alerts = [];
+      const badge = document.getElementById('statusBadge');
+      const dashboardAlert = document.getElementById('dashboardAlert');
+
+      if (state.settings.dailyLossLimit && stats.todayLoss >= state.settings.dailyLossLimit) {
+        alerts.push('Limite diário de perda atingido. Encerrar hoje é o mais seguro.');
+      }
+      if (state.settings.dailyMinutesLimit && stats.todayMinutes >= state.settings.dailyMinutesLimit) {
+        alerts.push('Tempo diário configurado já foi ultrapassado.');
+      }
+      const top = topPatterns();
+      if (top.length) {
+        alerts.push(`Faixa mais sensível: ${top[0].label} com ${top[0].sessions} sessões e ${currency(top[0].loss)} de perda acumulada.`);
+      }
+      if (state.settings.cooldownUntil && new Date(state.settings.cooldownUntil) > new Date()) {
+        alerts.push('Há uma pausa preventiva ativa.');
+      }
+      if (!alerts.length) alerts.push('Continue registrando sessões para gerar padrões mais confiáveis.');
+
+      const recBox = document.getElementById('recommendations');
+      recBox.innerHTML = alerts.map(text => `<div class="list-item">${text}</div>`).join('');
+
+      if (alerts.some(t => t.includes('atingido') || t.includes('ultrapassado'))) {
+        dashboardAlert.className = 'alert bad';
+        dashboardAlert.textContent = 'Padrão de risco detectado. Recomenda-se pausa imediata.';
+        badge.textContent = 'Status: risco elevado';
+      } else {
+        dashboardAlert.className = 'alert good';
+        dashboardAlert.textContent = 'Monitor ativo. Dados sendo avaliados.';
+        badge.textContent = 'Status: observando padrões';
+      }
+    }
+
+    function renderPlatforms() {
+      const list = document.getElementById('platformList');
+      if (!state.platforms.length) {
+        list.innerHTML = '<div class="alert warn">Nenhuma plataforma cadastrada.</div>';
+      } else {
+        list.innerHTML = state.platforms.map(p => `
+          <div class="platform-item">
+            <div>
+              <strong>${p.name}</strong><br>
+              <a href="${p.url}" target="_blank" rel="noopener noreferrer">${p.url}</a>
+              <div style="margin-top:8px;color:var(--muted);font-size:13px;">${p.notes || 'Sem observações.'}</div>
+            </div>
+            <button class="danger-btn" onclick="removePlatform('${p.id}')">Excluir</button>
+          </div>
+        `).join('');
+      }
+
+      const select = document.getElementById('sessionPlatform');
+      select.innerHTML = state.platforms.length
+        ? state.platforms.map(p => `<option value="${p.id}">${p.name}</option>`).join('')
+        : '<option value="">Cadastre uma plataforma primeiro</option>';
+    }
+
+    function renderSessions() {
+      const table = document.getElementById('sessionsTable');
+      if (!state.sessions.length) {
+        table.innerHTML = '<tr><td colspan="6">Nenhuma sessão registrada.</td></tr>';
+        return;
+      }
+
+      const sorted = [...state.sessions].sort((a, b) => `${b.date}${b.startTime}`.localeCompare(`${a.date}${a.startTime}`));
+      table.innerHTML = sorted.map(s => {
+        const platform = state.platforms.find(p => p.id === s.platformId)?.name || 'Removida';
+        return `
+          <tr>
+            <td>${s.date}</td>
+            <td>${platform}</td>
+            <td>${s.startTime} - ${s.endTime}</td>
+            <td>${s.duration} min</td>
+            <td class="${Number(s.result) < 0 ? 'danger' : 'ok'}">${currency(s.result)}</td>
+            <td><button class="danger-btn" onclick="removeSession('${s.id}')">Excluir</button></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderLimits() {
+      const stats = calculateStats();
+      const lossPct = state.settings.dailyLossLimit ? Math.min(100, (stats.todayLoss / state.settings.dailyLossLimit) * 100) : 0;
+      const timePct = state.settings.dailyMinutesLimit ? Math.min(100, (stats.todayMinutes / state.settings.dailyMinutesLimit) * 100) : 0;
+
+      document.getElementById('limitsStatus').innerHTML = `
+        <div class="alert ${lossPct >= 100 ? 'bad' : lossPct >= 70 ? 'warn' : 'good'}">
+          Limite diário de perda: ${currency(stats.todayLoss)} / ${currency(state.settings.dailyLossLimit || 0)} (${lossPct.toFixed(0)}%)
+        </div>
+        <div class="alert ${timePct >= 100 ? 'bad' : timePct >= 70 ? 'warn' : 'good'}">
+          Limite diário de tempo: ${stats.todayMinutes} / ${state.settings.dailyMinutesLimit || 0} min (${timePct.toFixed(0)}%)
+        </div>
+      `;
+
+      const cooldownBox = document.getElementById('cooldownBox');
+      if (state.settings.cooldownUntil && new Date(state.settings.cooldownUntil) > new Date()) {
+        cooldownBox.className = 'alert bad';
+        cooldownBox.textContent = `Pausa ativa até ${new Date(state.settings.cooldownUntil).toLocaleString('pt-BR')}.`;
+      } else {
+        cooldownBox.className = 'alert warn';
+        cooldownBox.textContent = 'Sem pausa ativa.';
+      }
+    }
+
+    function renderHeatmap() {
+      const buckets = analyzeHours();
+      const maxRisk = Math.max(...buckets.map(b => b.riskScore), 0);
+      document.getElementById('heatmap').innerHTML = buckets.map(b => {
+        const level = maxRisk === 0 ? 'risk-low' : b.riskScore >= maxRisk * 0.75 ? 'risk-high' : b.riskScore >= maxRisk * 0.35 ? 'risk-mid' : 'risk-low';
+        return `
+          <div class="heat ${level}">
+            <small>${b.label}</small>
+            <strong>${currency(b.loss)}</strong>
+            <div>${b.sessions} sessões</div>
+            <div>${b.avgMinutes} min médios</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPatterns() {
+      const patterns = topPatterns();
+      const summary = document.getElementById('patternSummary');
+      const repeat = document.getElementById('repeatSummary');
+
+      if (!patterns.length) {
+        summary.innerHTML = '<div class="list-item">Ainda não há dados suficientes para detectar padrões.</div>';
+        repeat.innerHTML = '<div class="list-item">Registre algumas sessões para gerar comparação.</div>';
+        return;
+      }
+
+      summary.innerHTML = patterns.map((p, index) => `
+        <div class="list-item">
+          <strong>#${index + 1} ${p.label}</strong><br>
+          Score de risco: ${Math.round(p.riskScore)}<br>
+          Perda acumulada: ${currency(p.loss)}
+        </div>
+      `).join('');
+
+      repeat.innerHTML = patterns.map(p => `
+        <div class="list-item">
+          Faixa ${p.label}: ${p.sessions} sessões, duração média de ${p.avgMinutes} min e perda de ${currency(p.loss)}.
+        </div>
+      `).join('');
+    }
+
+    function refreshAll() {
+      renderDashboard();
+      renderPlatforms();
+      renderSessions();
+      renderLimits();
+      renderHeatmap();
+      renderPatterns();
+      document.getElementById('initialBankroll').value = state.settings.initialBankroll || '';
+      document.getElementById('dailyLossLimit').value = state.settings.dailyLossLimit || '';
+      document.getElementById('dailyMinutesLimit').value = state.settings.dailyMinutesLimit || '';
+      document.getElementById('sessionDate').value = getTodayISO();
+    }
+
+    document.getElementById('settingsForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.settings.initialBankroll = Number(document.getElementById('initialBankroll').value || 0);
+      state.settings.dailyLossLimit = Number(document.getElementById('dailyLossLimit').value || 0);
+      state.settings.dailyMinutesLimit = Number(document.getElementById('dailyMinutesLimit').value || 0);
+      saveState();
+      refreshAll();
+    });
+
+    document.getElementById('platformForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.platforms.push({
+        id: uid(),
+        name: document.getElementById('platformName').value.trim(),
+        url: document.getElementById('platformUrl').value.trim(),
+        notes: document.getElementById('platformNotes').value.trim()
+      });
+      e.target.reset();
+      saveState();
+      refreshAll();
+    });
+
+    document.getElementById('sessionForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const startTime = document.getElementById('startTime').value;
+      const endTime = document.getElementById('endTime').value;
+      const duration = minutesBetween(startTime, endTime);
+      state.sessions.push({
+        id: uid(),
+        platformId: document.getElementById('sessionPlatform').value,
+        date: document.getElementById('sessionDate').value,
+        startTime,
+        endTime,
+        duration,
+        result: Number(document.getElementById('resultValue').value || 0),
+        notes: document.getElementById('sessionNotes').value.trim()
+      });
+      e.target.reset();
+      document.getElementById('sessionDate').value = getTodayISO();
+      saveState();
+      refreshAll();
+    });
+
+    document.getElementById('startCooldown').addEventListener('click', () => {
+      const until = new Date();
+      until.setHours(until.getHours() + 24);
+      state.settings.cooldownUntil = until.toISOString();
+      saveState();
+      refreshAll();
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'monitor-risco-dados.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (!confirm('Deseja apagar todos os dados salvos localmente?')) return;
+      localStorage.removeItem(storageKey);
+      location.reload();
+    });
+
+    window.removePlatform = function(id) {
+      state.platforms = state.platforms.filter(p => p.id !== id);
+      state.sessions = state.sessions.filter(s => s.platformId !== id);
+      saveState();
+      refreshAll();
+    };
+
+    window.removeSession = function(id) {
+      state.sessions = state.sessions.filter(s => s.id !== id);
+      saveState();
+      refreshAll();
+    };
+
+    refreshAll();
+  </script></body>
+</html>cooldownUntil
